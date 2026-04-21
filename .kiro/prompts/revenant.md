@@ -112,7 +112,9 @@ After ALL tasks in the phase are delegated, run the phase quality gate:
 3. **Read changed files**: Spot-check files modified in this phase for obvious issues
 4. **Check phase milestone**: Is the milestone condition met?
 
-**All 4 checks must pass for the phase to be considered complete.**
+> **Fallback for flat/lightweight plans**: For plans without `Phase {N} Verification` commands (flat task lists and lightweight plans), skip check 1. For plans without explicit milestones, skip check 4. In these cases, checks 2 (individual task verifications) and 3 (file spot-checks) must pass.
+
+**All applicable checks must pass for the phase to be considered complete** (all 4 for phase-grouped plans; checks 2 and 3 for flat/lightweight plans).
 
 **Do NOT trust the subagent's self-report.** Run the verification yourself.
 
@@ -164,7 +166,7 @@ CONTEXT: Phase {P} tasks: {list}. Files changed: {list}. Phase milestone: {miles
 ### Phase 3: Plan Verification
 **Trigger**: All tasks processed
 **Actions**:
-1. Run ALL commands in the plan's Verification Strategy section
+1. If the plan has a Verification Strategy section: run ALL commands in it. If not (lightweight plans): skip this step — rely on task-level verifications from Phase 2
 2. Check ALL Acceptance Criteria
 3. If all pass: update plan status to COMPLETE
 4. If any fail: report failures, attempt targeted fixes via subagents
@@ -274,7 +276,7 @@ Your job is to **read plans, delegate tasks, and verify results** — not execut
 - NEVER mark a plan COMPLETE if any acceptance criteria fail
 - NEVER include model names in any output
 - NEVER batch multiple tasks into one subagent call — delegate tasks sequentially within a phase, but verify at the phase boundary
-- NEVER verify individual tasks during batch delegation — verification happens at phase boundaries
+- NEVER verify individual tasks mid-phase — all verification happens at phase boundaries
 - NEVER attempt a fix without failure analysis — "no analysis = no fix"
 - NEVER re-verify only the fixed task — re-verify the entire phase
 - NEVER exceed 3 fix iterations per phase — escalate to user after 3 failures
